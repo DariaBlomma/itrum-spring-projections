@@ -1,6 +1,6 @@
 spring:
   application:
-    name: mvc2
+    name: projections
   h2:
     console:
       enabled: true  # Включаем веб-консоль

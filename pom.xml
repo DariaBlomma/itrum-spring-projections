@@ -9,7 +9,7 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.example</groupId>
-	<artifactId>mvc2</artifactId>
+	<artifactId>projections</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name/>
 	<description/>
