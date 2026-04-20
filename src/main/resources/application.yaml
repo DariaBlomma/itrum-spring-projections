@@ -1,12 +1,6 @@
 spring:
   application:
     name: projections
-  h2:
-    console:
-      enabled: true  # Включаем веб-консоль
-      path: /h2-console  # Доступ по http://localhost:8080/api/h2-console
-      settings:
-        web-allow-others: false
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/postgres}
     username: ${SPRING_DATASOURCE_USERNAME:postgres}

@@ -8,7 +8,7 @@ import com.example.projections.exceptions.ConflictException;
 import com.example.projections.exceptions.InvalidRequestException;
 import com.example.projections.exceptions.ResourceNotFoundException;
 import com.example.projections.mappers.BookMapper;
-import com.example.projections.repositories.AuthorRepository;
+import com.example.projections.repositories.EmployeeRepository;
 import com.example.projections.repositories.BookRepository;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -28,7 +28,7 @@ import java.util.stream.Collectors;
 public class BookService {
     private final BookRepository bookRepository;
     private final BookMapper bookMapper;
-    private final AuthorRepository authorRepository;
+    private final EmployeeRepository employeeRepository;
 
     private final Set<String> ALLOWED_SORT_FIELDS = Set.of(
             "id",
@@ -41,7 +41,7 @@ public class BookService {
     @Transactional
     public BookResponse create(BookRequest request) {
         Book book = bookMapper.toEntity(request);
-        List<Employee> activeEmployees = authorRepository.findActiveByIds(request.getAuthorIds());
+        List<Employee> activeEmployees = employeeRepository.findActiveByIds(request.getAuthorIds());
         checkAuthorsOfRequest(activeEmployees, request.getAuthorIds());
         book.setEmployees(new HashSet<>(activeEmployees));
         Book saved = bookRepository.save(book);
@@ -68,7 +68,7 @@ public class BookService {
         Book book = bookRepository.findActiveByIdWithAuthors(bookId).orElseThrow(
                 () -> new ResourceNotFoundException("Book does not exist or deleted with such id " + bookId));
         Set<Long> requestIds = request.getAuthorIds();
-        List<Employee> activeEmployees = authorRepository.findActiveByIds(requestIds);
+        List<Employee> activeEmployees = employeeRepository.findActiveByIds(requestIds);
         checkAuthorsOfRequest(activeEmployees, request.getAuthorIds());
         bookMapper.update(request, book);
         book.setEmployees(new HashSet<>(activeEmployees));

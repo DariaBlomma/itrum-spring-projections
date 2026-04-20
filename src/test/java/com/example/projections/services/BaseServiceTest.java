@@ -2,7 +2,7 @@ package com.example.projections.services;
 
 import com.example.projections.entities.Employee;
 import com.example.projections.entities.Book;
-import com.example.projections.repositories.AuthorRepository;
+import com.example.projections.repositories.EmployeeRepository;
 import com.example.projections.repositories.BookRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
@@ -18,27 +18,27 @@ public abstract class BaseServiceTest {
     protected BookRepository bookRepository;
 
     @Autowired
-    protected AuthorRepository authorRepository;
+    protected EmployeeRepository employeeRepository;
 
     protected Employee saveTestAuthor() {
         Employee employee = Employee.builder()
                 .name("Author One")
                 .build();
-        return authorRepository.save(employee);
+        return employeeRepository.save(employee);
     }
 
     protected Employee saveAnotherTestAuthor() {
         Employee employee = Employee.builder()
                 .name("Author Two")
                 .build();
-        return authorRepository.save(employee);
+        return employeeRepository.save(employee);
     }
 
     protected Employee saveTestAuthor3() {
         Employee employee = Employee.builder()
                 .name("Author Three")
                 .build();
-        return authorRepository.save(employee);
+        return employeeRepository.save(employee);
     }
 
     protected Employee saveDeletedTestAuthor() {
@@ -46,7 +46,7 @@ public abstract class BaseServiceTest {
                 .name("Deleted Author")
                 .deletedAt(Instant.now())
                 .build();
-        return authorRepository.save(employee);
+        return employeeRepository.save(employee);
     }
 
     protected Book saveTestBook(Set<Employee> employees) {
@@ -96,9 +96,9 @@ public abstract class BaseServiceTest {
 
     protected Book saveBookWith3Authors(String bookName) {
         Employee activeEmployee = saveTestAuthor();
-        Employee a1 = authorRepository.save(activeEmployee.toBuilder().id(null).name("A1").build());
-        Employee a2 = authorRepository.save(activeEmployee.toBuilder().id(null).name("A2").build());
-        Employee a3 = authorRepository.save(activeEmployee.toBuilder().id(null).name("A3").build());
+        Employee a1 = employeeRepository.save(activeEmployee.toBuilder().id(null).name("A1").build());
+        Employee a2 = employeeRepository.save(activeEmployee.toBuilder().id(null).name("A2").build());
+        Employee a3 = employeeRepository.save(activeEmployee.toBuilder().id(null).name("A3").build());
         Book book = getBaseBook().toBuilder()
                 .title(bookName)
                 .employees(Set.of(a1, a2, a3))

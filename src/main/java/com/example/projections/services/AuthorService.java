@@ -7,7 +7,7 @@ import com.example.projections.entities.Book;
 import com.example.projections.exceptions.InvalidRequestException;
 import com.example.projections.exceptions.ResourceNotFoundException;
 import com.example.projections.mappers.AuthorMapper;
-import com.example.projections.repositories.AuthorRepository;
+import com.example.projections.repositories.EmployeeRepository;
 import com.example.projections.repositories.BookRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class AuthorService {
-    private final AuthorRepository authorRepository;
+    private final EmployeeRepository employeeRepository;
     private final AuthorMapper authorMapper;
     private final BookRepository bookRepository;
 
@@ -36,13 +36,13 @@ public class AuthorService {
         } else {
             employee.setBooks(new HashSet<>());
         }
-        Employee saved = authorRepository.save(employee);
+        Employee saved = employeeRepository.save(employee);
         return authorMapper.toResponse(saved);
     }
 
     @Transactional(readOnly = true)
     public AuthorResponse getOne(Long authorId) {
-        Employee employee = authorRepository.findActiveById(authorId).orElseThrow(
+        Employee employee = employeeRepository.findActiveById(authorId).orElseThrow(
                 () -> new ResourceNotFoundException("Author does not exist or deleted with such id " + authorId)
         );
         return authorMapper.toResponse(employee);
