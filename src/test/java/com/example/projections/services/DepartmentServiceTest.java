@@ -1,10 +1,10 @@
 package com.example.projections.services;
 
 import com.example.projections.dtos.departments.DepartmentRequest;
-import com.example.projections.dtos.departments.BookResponse;
+import com.example.projections.dtos.departments.DepartmentResponse;
 import com.example.projections.entities.Employee;
-import com.example.projections.entities.Book;
-import com.example.projections.mappers.BookMapperImpl;
+import com.example.projections.entities.Department;
+import com.example.projections.mappers.DepartmentMapperImpl;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -24,10 +24,10 @@ import static org.hibernate.validator.internal.util.Contracts.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-@Import({BookService.class, BookMapperImpl.class})
-public class BookServiceTest extends BaseServiceTest {
+@Import({DepartmentService.class, DepartmentMapperImpl.class})
+public class DepartmentServiceTest extends BaseServiceTest {
     @Autowired
-    private BookService bookService;
+    private DepartmentService departmentService;
 
     @Nested
     @DisplayName("Create tests")
@@ -39,17 +39,17 @@ public class BookServiceTest extends BaseServiceTest {
             Set<Long> authorIds = Set.of(employee1.getId(), employee2.getId());
 
             DepartmentRequest request = DepartmentRequest.builder()
-                    .title("New Book")
+                    .title("New Department")
                     .publicationYear(Year.of(2023))
                     .pageCount(150)
                     .isHardcover(false)
                     .authorIds(authorIds)
                     .build();
 
-            BookResponse response = bookService.create(request);
+            DepartmentResponse response = departmentService.create(request);
 
-            BookResponse expected = BookResponse.builder()
-                    .title("New Book")
+            DepartmentResponse expected = DepartmentResponse.builder()
+                    .title("New Department")
                     .publicationYear(Year.of(2023))
                     .pageCount(150)
                     .isHardcover(false)
@@ -67,16 +67,16 @@ public class BookServiceTest extends BaseServiceTest {
             Set<Long> authorIds = Set.of(employee1.getId(), employee2.getId());
 
             DepartmentRequest request = DepartmentRequest.builder()
-                    .title("New Book")
+                    .title("New Department")
                     .publicationYear(Year.of(2023))
                     .pageCount(150)
                     .isHardcover(false)
                     .authorIds(authorIds)
                     .build();
 
-            BookResponse response = bookService.create(request);
+            DepartmentResponse response = departmentService.create(request);
 
-            Book saved = departmentRepository.findById(response.getId()).orElseThrow();
+            Department saved = departmentRepository.findById(response.getId()).orElseThrow();
             Set<Employee> expected = Set.of(employee1, employee2);
             assertThat(saved.getEmployees()).isEqualTo(expected);
         }
@@ -86,19 +86,19 @@ public class BookServiceTest extends BaseServiceTest {
     @DisplayName("Get one")
     class GetOneTests {
         @Test
-        void shouldReturnBookWithAuthorsWhenBookIsNotDeleted() {
+        void shouldReturnDepartmentWithAuthorsWhenDepartmentIsNotDeleted() {
             Employee employee1 = saveTestAuthor();
             Employee employee2 = saveAnotherTestAuthor();
-            Book book = saveTestBook(Set.of(employee1, employee2));
+            Department Department = saveTestDepartment(Set.of(employee1, employee2));
 
-            BookResponse response = bookService.getOne(book.getId());
+            DepartmentResponse response = departmentService.getOne(Department.getId());
 
-            BookResponse expected = BookResponse.builder()
-                    .id(book.getId())
-                    .title(book.getTitle())
-                    .publicationYear(book.getPublicationYear())
-                    .pageCount(book.getPageCount())
-                    .isHardcover(book.getIsHardcover())
+            DepartmentResponse expected = DepartmentResponse.builder()
+                    .id(Department.getId())
+                    .title(Department.getTitle())
+                    .publicationYear(Department.getPublicationYear())
+                    .pageCount(Department.getPageCount())
+                    .isHardcover(Department.getIsHardcover())
                     .authorIds(Set.of(employee1.getId(), employee2.getId()))
                     .deletedAt(null)
                     .build();
@@ -111,9 +111,9 @@ public class BookServiceTest extends BaseServiceTest {
     @DisplayName("Get list")
     class GetListTests {
         @Test
-        void shouldReturnEmptyPageWhenNoBooksExist() {
+        void shouldReturnEmptyPageWhenNoDepartmentsExist() {
             Pageable pageable = PageRequest.of(0, 10, Sort.unsorted());
-            Page<BookResponse> result = bookService.getList(pageable);
+            Page<DepartmentResponse> result = departmentService.getList(pageable);
 
             assertThat(result.getContent()).isEmpty();
             assertThat(result.getTotalElements()).isZero();
@@ -122,98 +122,98 @@ public class BookServiceTest extends BaseServiceTest {
         }
 
         @Test
-        void shouldReturnCorrectTotalCountWhenMultipleAuthorsPerBook() {
-            save15BooksForPaginationAndCountTest();
+        void shouldReturnCorrectTotalCountWhenMultipleAuthorsPerDepartment() {
+            save15DepartmentsForPaginationAndCountTest();
 
             long expectedTotalCount = 15;
             Pageable pageable = PageRequest.of(0, 10, Sort.unsorted());
 
-            Page<BookResponse> result = bookService.getList(pageable);
+            Page<DepartmentResponse> result = departmentService.getList(pageable);
 
             assertThat(result.getTotalElements()).isEqualTo(expectedTotalCount);
             assertThat(result.getTotalPages()).isEqualTo(2); // 15 элементов / 10 = 2 страницы
         }
 
         @Test
-        void shouldReturnDistinctBooks_WhenBookHasMultipleAuthors() {
-            String bookName = "Book With 3 Authors";
-            saveBookWith3Authors(bookName); // создает 3 строки в JOIN
+        void shouldReturnDistinctDepartments_WhenDepartmentHasMultipleAuthors() {
+            String DepartmentName = "Department With 3 Authors";
+            saveDepartmentWith3Authors(DepartmentName); // создает 3 строки в JOIN
 
-            Page<BookResponse> result = bookService.getList(Pageable.ofSize(10));
+            Page<DepartmentResponse> result = departmentService.getList(Pageable.ofSize(10));
 
             long count = result.getContent().stream()
-                    .filter(b -> b.getTitle().equals(bookName))
+                    .filter(b -> b.getTitle().equals(DepartmentName))
                     .count();
-            assertEquals(1, count, "Book should appear only once despite having 3 authors");
+            assertEquals(1, count, "Department should appear only once despite having 3 authors");
         }
 
         @Test
         void shouldExcludeDeletedAuthorsFromResponse() {
             Employee activeEmployee = saveTestAuthor();
             Employee deletedEmployee = saveDeletedTestAuthor();
-            String bookName = "Book With Mixed Authors";
-            Book book = getBaseBook().toBuilder()
-                    .title(bookName)
+            String DepartmentName = "Department With Mixed Authors";
+            Department Department = getBaseDepartment().toBuilder()
+                    .title(DepartmentName)
                     .employees(Set.of(activeEmployee, deletedEmployee))
                     .build();
-            departmentRepository.save(book);
+            departmentRepository.save(Department);
 
-            Page<BookResponse> result = bookService.getList(Pageable.ofSize(10));
-            BookResponse resultBook = result.getContent().stream()
-                    .filter(b -> b.getTitle().equals(bookName))
+            Page<DepartmentResponse> result = departmentService.getList(Pageable.ofSize(10));
+            DepartmentResponse resultDepartment = result.getContent().stream()
+                    .filter(b -> b.getTitle().equals(DepartmentName))
                             .findFirst()
-                    .orElseThrow(() -> new AssertionError("Book not found in response"));
+                    .orElseThrow(() -> new AssertionError("Department not found in response"));
 
-            assertThat(resultBook.getAuthorIds()).isEqualTo(Set.of(activeEmployee.getId()));
+            assertThat(resultDepartment.getAuthorIds()).isEqualTo(Set.of(activeEmployee.getId()));
         }
 
         @Test
-        void shouldExcludeDeletedBookFromResponse() {
+        void shouldExcludeDeletedDepartmentFromResponse() {
             Employee activeEmployee = saveTestAuthor();
             Employee anotherEmployee = saveAnotherTestAuthor();
 
-           saveTestBook(Set.of(activeEmployee));
-           saveDeletedTestBook(Set.of(anotherEmployee, activeEmployee));
+           saveTestDepartment(Set.of(activeEmployee));
+           saveDeletedTestDepartment(Set.of(anotherEmployee, activeEmployee));
 
-            Page<BookResponse> result = bookService.getList(Pageable.ofSize(10));
+            Page<DepartmentResponse> result = departmentService.getList(Pageable.ofSize(10));
 
-            boolean hasDeletedBook = result.getContent().stream()
+            boolean hasDeletedDepartment = result.getContent().stream()
                     .anyMatch(b -> b.getDeletedAt() != null);
-            assertFalse(hasDeletedBook, "Deleted books should be excluded");
+            assertFalse(hasDeletedDepartment, "Deleted Departments should be excluded");
         }
 
         @Test
-        void shouldApplyFallbackSort_WhenBookNamesAreIdentical() {
+        void shouldApplyFallbackSort_WhenDepartmentNamesAreIdentical() {
             Employee sharedEmployee = saveTestAuthor();
 
-            Book book = Book.builder()
-                    .title("First Book")
+            Department Department = Department.builder()
+                    .title("First Department")
                     .publicationYear(Year.of(2024))
                     .pageCount(100)
                     .isHardcover(true)
                     .employees(Set.of(sharedEmployee))
                     .deletedAt(null)
                     .build();
-            Book book2 = book.toBuilder().build();
-            Book savedBook1 = departmentRepository.save(book);
-            Book savedBook2 = departmentRepository.save(book2);
+            Department Department2 = Department.toBuilder().build();
+            Department savedDepartment1 = departmentRepository.save(Department);
+            Department savedDepartment2 = departmentRepository.save(Department2);
 
-            assertTrue(savedBook1.getId() < savedBook2.getId(),
-                    "Test setup: book1 should have smaller ID than book2");
+            assertTrue(savedDepartment1.getId() < savedDepartment2.getId(),
+                    "Test setup: Department1 should have smaller ID than Department2");
 
             Pageable pageable = PageRequest.of(0, 10, Sort.by("title").ascending());
-            Page<BookResponse> result = bookService.getList(pageable);
+            Page<DepartmentResponse> result = departmentService.getList(pageable);
 
             assertEquals(2, result.getContent().size());
 
-            // 2. Порядок по ID: book1 (меньший ID) должен идти первым
+            // 2. Порядок по ID: Department1 (меньший ID) должен идти первым
             // Это доказывает, что fallback-сортировка работает
             List<Long> actualIds = result.getContent().stream()
-                    .map(BookResponse::getId)
+                    .map(DepartmentResponse::getId)
                     .toList();
 
-            assertEquals(List.of(savedBook1.getId(), savedBook2.getId()), actualIds,
-                    "Books with same title should be sorted by ID (fallback)");
+            assertEquals(List.of(savedDepartment1.getId(), savedDepartment2.getId()), actualIds,
+                    "Departments with same title should be sorted by ID (fallback)");
         }
 
         /**
@@ -225,8 +225,8 @@ public class BookServiceTest extends BaseServiceTest {
          * - 5 книг с 3 авторами (создают еще больше дублей)
          * Итого: 15 книг, но > 15 строк в результирующем сете JOIN.
          */
-        private List<Book> save15BooksForPaginationAndCountTest() {
-            List<Book> createdBooks = new ArrayList<>();
+        private List<Department> save15DepartmentsForPaginationAndCountTest() {
+            List<Department> createdDepartments = new ArrayList<>();
 
             Employee employee1 = saveTestAuthor();
             Employee employee2 = saveAnotherTestAuthor();
@@ -238,20 +238,20 @@ public class BookServiceTest extends BaseServiceTest {
 
             // Создаем 5 книг с 1 автором
             for (int i = 0; i < 5; i++) {
-                createdBooks.add(saveTestBook(singleEmployeeSet));
+                createdDepartments.add(saveTestDepartment(singleEmployeeSet));
             }
 
             // Создаем 5 книг с 2 авторами
             for (int i = 0; i < 5; i++) {
-                createdBooks.add(saveTestBook(twoAuthorsSet));
+                createdDepartments.add(saveTestDepartment(twoAuthorsSet));
             }
 
             // Создаем 5 книг с 3 авторами
             for (int i = 0; i < 5; i++) {
-                createdBooks.add(saveTestBook(threeAuthorsSet));
+                createdDepartments.add(saveTestDepartment(threeAuthorsSet));
             }
 
-            return createdBooks;
+            return createdDepartments;
         }
     }
 
@@ -259,11 +259,11 @@ public class BookServiceTest extends BaseServiceTest {
     @DisplayName("Update tests")
     class UpdateTests {
         @Test
-        void shouldReturnUpdatedBookWhenNotDeleted() {
+        void shouldReturnUpdatedDepartmentWhenNotDeleted() {
             Employee employee1 = saveTestAuthor();
             Employee employee2 = saveAnotherTestAuthor();
             Set<Employee> employees = Set.of(employee1, employee2);
-            Book book = saveTestBook(employees);
+            Department Department = saveTestDepartment(employees);
 
             Set<Long> authorIds = Set.of(employee2.getId());
 
@@ -275,10 +275,10 @@ public class BookServiceTest extends BaseServiceTest {
                     .authorIds(authorIds)
                     .build();
 
-            BookResponse response = bookService.update(book.getId(), request);
+            DepartmentResponse response = departmentService.update(Department.getId(), request);
 
-            BookResponse expected = new BookResponse(
-                    book.getId(),
+            DepartmentResponse expected = new DepartmentResponse(
+                    Department.getId(),
                     request.getTitle(),
                     request.getPublicationYear(),
                     request.getPageCount(),
@@ -291,29 +291,29 @@ public class BookServiceTest extends BaseServiceTest {
         }
 
         @Test
-        void shouldUpdateBookAuthorsWhenNewAuthorIdsValid() {
+        void shouldUpdateDepartmentAuthorsWhenNewAuthorIdsValid() {
             Employee employee1 = saveTestAuthor();
             Employee employee2 = saveAnotherTestAuthor();
             Employee employee3 = saveTestAuthor3();
             Set<Employee> initialEmployees = Set.of(employee1, employee2);
-            Book book = saveTestBook(initialEmployees);
+            Department Department = saveTestDepartment(initialEmployees);
 
             Set<Long> newAuthorIds = Set.of(employee2.getId(), employee3.getId());
             Set<Employee> newEmployees = Set.of(employee2, employee3);
 
             DepartmentRequest request = DepartmentRequest.builder()
-                    .title(book.getTitle())
-                    .publicationYear(book.getPublicationYear())
-                    .pageCount(book.getPageCount())
-                    .isHardcover(book.getIsHardcover())
+                    .title(Department.getTitle())
+                    .publicationYear(Department.getPublicationYear())
+                    .pageCount(Department.getPageCount())
+                    .isHardcover(Department.getIsHardcover())
                     .authorIds(newAuthorIds)
                     .build();
 
-            BookResponse response = bookService.update(book.getId(), request);
-            Book updatedBook = departmentRepository.findById(book.getId()).orElseThrow();
+            DepartmentResponse response = departmentService.update(Department.getId(), request);
+            Department updatedDepartment = departmentRepository.findById(Department.getId()).orElseThrow();
 
-            BookResponse expected = new BookResponse(
-                    book.getId(),
+            DepartmentResponse expected = new DepartmentResponse(
+                    Department.getId(),
                     request.getTitle(),
                     request.getPublicationYear(),
                     request.getPageCount(),
@@ -323,32 +323,32 @@ public class BookServiceTest extends BaseServiceTest {
             );
 
             assertThat(response).usingRecursiveComparison().isEqualTo(expected);
-            assertThat(updatedBook.getEmployees()).isEqualTo(newEmployees);
+            assertThat(updatedDepartment.getEmployees()).isEqualTo(newEmployees);
         }
 
         @Test
-        void shouldNotUpdateBookWhenDeleted() {
+        void shouldNotUpdateDepartmentWhenDeleted() {
             Employee employee1 = saveTestAuthor();
             Employee deletedEmployee = saveDeletedTestAuthor();
-            Book book = saveTestBook(Set.of(employee1));
+            Department Department = saveTestDepartment(Set.of(employee1));
 
             Set<Long> newAuthorIds = Set.of(employee1.getId(), deletedEmployee.getId());
 
             DepartmentRequest request = DepartmentRequest.builder()
-                    .title(book.getTitle())
-                    .publicationYear(book.getPublicationYear())
-                    .pageCount(book.getPageCount())
-                    .isHardcover(book.getIsHardcover())
+                    .title(Department.getTitle())
+                    .publicationYear(Department.getPublicationYear())
+                    .pageCount(Department.getPageCount())
+                    .isHardcover(Department.getIsHardcover())
                     .authorIds(newAuthorIds)
                     .build();
 
             try {
-                bookService.update(book.getId(), request);
+                departmentService.update(Department.getId(), request);
             } catch (RuntimeException ignored) {
             }
 
-            Book notUpdatedBook = departmentRepository.findById(book.getId()).orElseThrow();
-            assertThat(notUpdatedBook).usingRecursiveComparison().isEqualTo(book);
+            Department notUpdatedDepartment = departmentRepository.findById(Department.getId()).orElseThrow();
+            assertThat(notUpdatedDepartment).usingRecursiveComparison().isEqualTo(Department);
         }
     }
 
@@ -356,28 +356,28 @@ public class BookServiceTest extends BaseServiceTest {
     @DisplayName("Soft delete tests")
     class SoftDeleteTests {
         @Test
-        void shouldMarkBookAsDeletedWhenExists() {
+        void shouldMarkDepartmentAsDeletedWhenExists() {
             Employee employee = saveTestAuthor();
-            Book book = saveTestBook(Set.of(employee));
+            Department Department = saveTestDepartment(Set.of(employee));
 
-            bookService.deleteSoft(book.getId());
+            departmentService.deleteSoft(Department.getId());
 
-            assertThat(book.isDeleted()).isTrue();
-            assertThat(book.getDeletedAt()).isNotNull();
+            assertThat(Department.isDeleted()).isTrue();
+            assertThat(Department.getDeletedAt()).isNotNull();
         }
 
         @Test
-        void shouldNotDeleteAlreadyDeletedBook() {
+        void shouldNotDeleteAlreadyDeletedDepartment() {
             Employee employee = saveTestAuthor();
-            Book deletedBook = saveDeletedTestBook(Set.of(employee));
-            Instant originalDeletedAt = deletedBook.getDeletedAt();
+            Department deletedDepartment = saveDeletedTestDepartment(Set.of(employee));
+            Instant originalDeletedAt = deletedDepartment.getDeletedAt();
 
             try {
-                bookService.deleteSoft(deletedBook.getId());
+                departmentService.deleteSoft(deletedDepartment.getId());
             } catch (RuntimeException ignored) {
             }
 
-            assertThat(deletedBook.getDeletedAt()).isEqualTo(originalDeletedAt);
+            assertThat(deletedDepartment.getDeletedAt()).isEqualTo(originalDeletedAt);
         }
     }
 }

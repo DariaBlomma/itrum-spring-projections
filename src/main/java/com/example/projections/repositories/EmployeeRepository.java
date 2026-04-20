@@ -1,5 +1,6 @@
 package com.example.projections.repositories;
 
+import com.example.projections.dtos.employees.EmployeeRequest;
 import com.example.projections.entities.Employee;
 import com.example.projections.projections.employees.EmployeeProjection;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -20,6 +21,15 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
         AND e.deletedAt IS NULL
         """)
     Optional<EmployeeProjection> findActiveById(@Param("id") Long id);
+
+    @Query("""
+        SELECT e
+        FROM Employee e
+        LEFT JOIN FETCH e.department d
+        WHERE e.id = :id
+        AND e.deletedAt IS NULL
+        """)
+    Optional<Employee> findActiveEmployeeById(@Param("id") Long id);
 
     @Query("""
         SELECT DISTINCT e

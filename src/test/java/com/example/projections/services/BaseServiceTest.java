@@ -1,7 +1,7 @@
 package com.example.projections.services;
 
 import com.example.projections.entities.Employee;
-import com.example.projections.entities.Book;
+import com.example.projections.entities.Department;
 import com.example.projections.repositories.EmployeeRepository;
 import com.example.projections.repositories.DepartmentRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,43 +49,43 @@ public abstract class BaseServiceTest {
         return employeeRepository.save(employee);
     }
 
-    protected Book saveTestBook(Set<Employee> employees) {
-        Book book = Book.builder()
-                .title("Test Book")
+    protected Department saveTestDepartment(Set<Employee> employees) {
+        Department Department = Department.builder()
+                .title("Test Department")
                 .publicationYear(Year.of(2020))
                 .pageCount(100)
                 .isHardcover(true)
                 .employees(employees)
                 .build();
-        return departmentRepository.save(book);
+        return departmentRepository.save(Department);
     }
 
-    protected Book saveAnotherTestBook(Set<Employee> employees) {
-        Book book = Book.builder()
-                .title("Another Book")
+    protected Department saveAnotherTestDepartment(Set<Employee> employees) {
+        Department Department = Department.builder()
+                .title("Another Department")
                 .publicationYear(Year.of(2019))
                 .pageCount(200)
                 .isHardcover(false)
                 .employees(employees)
                 .deletedAt(null)
                 .build();
-        return departmentRepository.save(book);
+        return departmentRepository.save(Department);
     }
 
-    protected Book saveDeletedTestBook(Set<Employee> employees) {
-        Book book = Book.builder()
-                .title("Deleted Book")
+    protected Department saveDeletedTestDepartment(Set<Employee> employees) {
+        Department Department = Department.builder()
+                .title("Deleted Department")
                 .publicationYear(Year.of(2019))
                 .pageCount(200)
                 .isHardcover(false)
                 .employees(employees)
                 .deletedAt(Instant.now())
                 .build();
-        return departmentRepository.save(book);
+        return departmentRepository.save(Department);
     }
 
-    protected Book getBaseBook() {
-        return Book.builder()
+    protected Department getBaseDepartment() {
+        return Department.builder()
                 .publicationYear(Year.now())
                 .pageCount(34)
                 .isHardcover(true)
@@ -94,15 +94,15 @@ public abstract class BaseServiceTest {
                 .build();
     }
 
-    protected Book saveBookWith3Authors(String bookName) {
+    protected Department saveDepartmentWith3Authors(String DepartmentName) {
         Employee activeEmployee = saveTestAuthor();
         Employee a1 = employeeRepository.save(activeEmployee.toBuilder().id(null).name("A1").build());
         Employee a2 = employeeRepository.save(activeEmployee.toBuilder().id(null).name("A2").build());
         Employee a3 = employeeRepository.save(activeEmployee.toBuilder().id(null).name("A3").build());
-        Book book = getBaseBook().toBuilder()
-                .title(bookName)
+        Department Department = getBaseDepartment().toBuilder()
+                .title(DepartmentName)
                 .employees(Set.of(a1, a2, a3))
                 .build();
-        return departmentRepository.save(book);
+        return departmentRepository.save(Department);
     }
 }
