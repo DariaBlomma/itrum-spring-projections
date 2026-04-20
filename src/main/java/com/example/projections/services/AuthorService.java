@@ -1,14 +1,14 @@
 package com.example.projections.services;
 
-import com.example.projections.dtos.authors.AuthorRequest;
-import com.example.projections.dtos.authors.AuthorResponse;
+import com.example.projections.dtos.employees.AuthorRequest;
+import com.example.projections.dtos.employees.AuthorResponse;
 import com.example.projections.entities.Employee;
 import com.example.projections.entities.Book;
 import com.example.projections.exceptions.InvalidRequestException;
 import com.example.projections.exceptions.ResourceNotFoundException;
-import com.example.projections.mappers.AuthorMapper;
+import com.example.projections.mappers.EmployeeMapper;
 import com.example.projections.repositories.EmployeeRepository;
-import com.example.projections.repositories.BookRepository;
+import com.example.projections.repositories.DepartmentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,22 +22,22 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class AuthorService {
     private final EmployeeRepository employeeRepository;
-    private final AuthorMapper authorMapper;
-    private final BookRepository bookRepository;
+    private final EmployeeMapper employeeMapper;
+    private final DepartmentRepository departmentRepository;
 
     @Transactional
     public AuthorResponse create(AuthorRequest request) {
-        Employee employee = authorMapper.toEntity(request);
+        Employee employee = employeeMapper.toEntity(request);
         Set<Long> requestIds = request.getBookIds();
         if (!requestIds.isEmpty()) {
-            List<Book> activeBooks = bookRepository.findActiveByIds(request.getBookIds());
+            List<Book> activeBooks = departmentRepository.findActiveByIds(request.getBookIds());
             checkBooksOfRequest(activeBooks, requestIds);
             employee.setBooks(new HashSet<>(activeBooks));
         } else {
             employee.setBooks(new HashSet<>());
         }
         Employee saved = employeeRepository.save(employee);
-        return authorMapper.toResponse(saved);
+        return employeeMapper.toResponse(saved);
     }
 
     @Transactional(readOnly = true)
@@ -45,7 +45,7 @@ public class AuthorService {
         Employee employee = employeeRepository.findActiveById(authorId).orElseThrow(
                 () -> new ResourceNotFoundException("Author does not exist or deleted with such id " + authorId)
         );
-        return authorMapper.toResponse(employee);
+        return employeeMapper.toResponse(employee);
     }
 
     private void checkBooksOfRequest(List<Book> activeBooks, Set<Long> requestIds) {

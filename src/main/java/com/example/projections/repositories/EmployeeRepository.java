@@ -18,7 +18,8 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
         LEFT JOIN FETCH e.department d
         WHERE e.id = :id
         AND e.deletedAt IS NULL
-        """)    Optional<EmployeeProjection> findActiveById(@Param("id") Long id);
+        """)
+    Optional<EmployeeProjection> findActiveById(@Param("id") Long id);
 
     @Query("""
         SELECT DISTINCT e
@@ -27,5 +28,5 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
         WHERE e.id IN :ids
         AND e.deletedAt IS NULL
         """)
-    List<EmployeeProjection> findActiveByIds(@Param("ids") Set<Long> ids);
+    List<EmployeeProjection> findActiveByIds(@Param("ids") List<Long> ids);
 }

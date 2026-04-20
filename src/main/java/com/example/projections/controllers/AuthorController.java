@@ -1,7 +1,7 @@
 package com.example.projections.controllers;
 
-import com.example.projections.dtos.authors.AuthorRequest;
-import com.example.projections.dtos.authors.AuthorResponse;
+import com.example.projections.dtos.employees.AuthorRequest;
+import com.example.projections.dtos.employees.AuthorResponse;
 import com.example.projections.services.AuthorService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

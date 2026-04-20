@@ -5,8 +5,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import java.time.Instant;
-import java.util.List;
-
 @Data
 @Builder
 @RequiredArgsConstructor
@@ -14,6 +12,5 @@ import java.util.List;
 public class DepartmentResponse {
     private Long id;
     private String name;
-    private List<Long> employeeIds;
     private Instant deletedAt;
 }

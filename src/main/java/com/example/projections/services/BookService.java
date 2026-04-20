@@ -1,15 +1,15 @@
 package com.example.projections.services;
 
-import com.example.projections.dtos.books.BookRequest;
-import com.example.projections.dtos.books.BookResponse;
+import com.example.projections.dtos.departments.DepartmentRequest;
+import com.example.projections.dtos.departments.BookResponse;
 import com.example.projections.entities.Employee;
 import com.example.projections.entities.Book;
 import com.example.projections.exceptions.ConflictException;
 import com.example.projections.exceptions.InvalidRequestException;
 import com.example.projections.exceptions.ResourceNotFoundException;
-import com.example.projections.mappers.BookMapper;
+import com.example.projections.mappers.DepartmentMapper;
 import com.example.projections.repositories.EmployeeRepository;
-import com.example.projections.repositories.BookRepository;
+import com.example.projections.repositories.DepartmentRepository;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,8 +26,8 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class BookService {
-    private final BookRepository bookRepository;
-    private final BookMapper bookMapper;
+    private final DepartmentRepository departmentRepository;
+    private final DepartmentMapper departmentMapper;
     private final EmployeeRepository employeeRepository;
 
     private final Set<String> ALLOWED_SORT_FIELDS = Set.of(
@@ -39,45 +39,45 @@ public class BookService {
     );
 
     @Transactional
-    public BookResponse create(BookRequest request) {
-        Book book = bookMapper.toEntity(request);
+    public BookResponse create(DepartmentRequest request) {
+        Book book = departmentMapper.toEntity(request);
         List<Employee> activeEmployees = employeeRepository.findActiveByIds(request.getAuthorIds());
         checkAuthorsOfRequest(activeEmployees, request.getAuthorIds());
         book.setEmployees(new HashSet<>(activeEmployees));
-        Book saved = bookRepository.save(book);
-        return bookMapper.toResponse(saved);
+        Book saved = departmentRepository.save(book);
+        return departmentMapper.toResponse(saved);
     }
 
     @Transactional(readOnly = true)
     public BookResponse getOne(Long bookId) {
-        Book book = bookRepository.findActiveByIdWithAuthors(bookId).orElseThrow(
+        Book book = departmentRepository.findActiveByIdWithAuthors(bookId).orElseThrow(
                 () -> new ResourceNotFoundException("Book does not exist or deleted with such id " + bookId));
-        return bookMapper.toResponse(book);
+        return departmentMapper.toResponse(book);
     }
 
     @Transactional(readOnly = true)
     public Page<BookResponse> getList(Pageable pageable) {
         validateSortFields(pageable.getSort());
         Pageable stablePageable = addFallbackSort(pageable);
-        Page<Book> bookPage = bookRepository.findAllActiveWithAuthorsPaginated(stablePageable);
-        return bookPage.map(bookMapper::toResponse);
+        Page<Book> bookPage = departmentRepository.findAllActiveWithAuthorsPaginated(stablePageable);
+        return bookPage.map(departmentMapper::toResponse);
     }
 
     @Transactional
-    public BookResponse update(Long bookId, BookRequest request) {
-        Book book = bookRepository.findActiveByIdWithAuthors(bookId).orElseThrow(
+    public BookResponse update(Long bookId, DepartmentRequest request) {
+        Book book = departmentRepository.findActiveByIdWithAuthors(bookId).orElseThrow(
                 () -> new ResourceNotFoundException("Book does not exist or deleted with such id " + bookId));
         Set<Long> requestIds = request.getAuthorIds();
         List<Employee> activeEmployees = employeeRepository.findActiveByIds(requestIds);
         checkAuthorsOfRequest(activeEmployees, request.getAuthorIds());
-        bookMapper.update(request, book);
+        departmentMapper.update(request, book);
         book.setEmployees(new HashSet<>(activeEmployees));
-        return bookMapper.toResponse(book);
+        return departmentMapper.toResponse(book);
     }
 
     @Transactional
     public void deleteSoft(Long bookId) {
-        Book book = bookRepository.findById(bookId).orElseThrow(
+        Book book = departmentRepository.findById(bookId).orElseThrow(
                 () -> new ResourceNotFoundException("Book does not exist such ids " + bookId));
         if (book.isDeleted()) {
             throw new ConflictException("Book is already deleted");

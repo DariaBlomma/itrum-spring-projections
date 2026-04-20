@@ -1,7 +1,7 @@
 package com.example.projections.services;
 
-import com.example.projections.dtos.books.BookRequest;
-import com.example.projections.dtos.books.BookResponse;
+import com.example.projections.dtos.departments.DepartmentRequest;
+import com.example.projections.dtos.departments.BookResponse;
 import com.example.projections.entities.Employee;
 import com.example.projections.entities.Book;
 import com.example.projections.mappers.BookMapperImpl;
@@ -38,7 +38,7 @@ public class BookServiceTest extends BaseServiceTest {
             Employee employee2 = saveAnotherTestAuthor();
             Set<Long> authorIds = Set.of(employee1.getId(), employee2.getId());
 
-            BookRequest request = BookRequest.builder()
+            DepartmentRequest request = DepartmentRequest.builder()
                     .title("New Book")
                     .publicationYear(Year.of(2023))
                     .pageCount(150)
@@ -66,7 +66,7 @@ public class BookServiceTest extends BaseServiceTest {
             Employee employee2 = saveAnotherTestAuthor();
             Set<Long> authorIds = Set.of(employee1.getId(), employee2.getId());
 
-            BookRequest request = BookRequest.builder()
+            DepartmentRequest request = DepartmentRequest.builder()
                     .title("New Book")
                     .publicationYear(Year.of(2023))
                     .pageCount(150)
@@ -76,7 +76,7 @@ public class BookServiceTest extends BaseServiceTest {
 
             BookResponse response = bookService.create(request);
 
-            Book saved = bookRepository.findById(response.getId()).orElseThrow();
+            Book saved = departmentRepository.findById(response.getId()).orElseThrow();
             Set<Employee> expected = Set.of(employee1, employee2);
             assertThat(saved.getEmployees()).isEqualTo(expected);
         }
@@ -156,7 +156,7 @@ public class BookServiceTest extends BaseServiceTest {
                     .title(bookName)
                     .employees(Set.of(activeEmployee, deletedEmployee))
                     .build();
-            bookRepository.save(book);
+            departmentRepository.save(book);
 
             Page<BookResponse> result = bookService.getList(Pageable.ofSize(10));
             BookResponse resultBook = result.getContent().stream()
@@ -195,8 +195,8 @@ public class BookServiceTest extends BaseServiceTest {
                     .deletedAt(null)
                     .build();
             Book book2 = book.toBuilder().build();
-            Book savedBook1 = bookRepository.save(book);
-            Book savedBook2 = bookRepository.save(book2);
+            Book savedBook1 = departmentRepository.save(book);
+            Book savedBook2 = departmentRepository.save(book2);
 
             assertTrue(savedBook1.getId() < savedBook2.getId(),
                     "Test setup: book1 should have smaller ID than book2");
@@ -267,7 +267,7 @@ public class BookServiceTest extends BaseServiceTest {
 
             Set<Long> authorIds = Set.of(employee2.getId());
 
-            BookRequest request = BookRequest.builder()
+            DepartmentRequest request = DepartmentRequest.builder()
                     .title("Updated Title")
                     .publicationYear(Year.of(2024))
                     .pageCount(300)
@@ -301,7 +301,7 @@ public class BookServiceTest extends BaseServiceTest {
             Set<Long> newAuthorIds = Set.of(employee2.getId(), employee3.getId());
             Set<Employee> newEmployees = Set.of(employee2, employee3);
 
-            BookRequest request = BookRequest.builder()
+            DepartmentRequest request = DepartmentRequest.builder()
                     .title(book.getTitle())
                     .publicationYear(book.getPublicationYear())
                     .pageCount(book.getPageCount())
@@ -310,7 +310,7 @@ public class BookServiceTest extends BaseServiceTest {
                     .build();
 
             BookResponse response = bookService.update(book.getId(), request);
-            Book updatedBook = bookRepository.findById(book.getId()).orElseThrow();
+            Book updatedBook = departmentRepository.findById(book.getId()).orElseThrow();
 
             BookResponse expected = new BookResponse(
                     book.getId(),
@@ -334,7 +334,7 @@ public class BookServiceTest extends BaseServiceTest {
 
             Set<Long> newAuthorIds = Set.of(employee1.getId(), deletedEmployee.getId());
 
-            BookRequest request = BookRequest.builder()
+            DepartmentRequest request = DepartmentRequest.builder()
                     .title(book.getTitle())
                     .publicationYear(book.getPublicationYear())
                     .pageCount(book.getPageCount())
@@ -347,7 +347,7 @@ public class BookServiceTest extends BaseServiceTest {
             } catch (RuntimeException ignored) {
             }
 
-            Book notUpdatedBook = bookRepository.findById(book.getId()).orElseThrow();
+            Book notUpdatedBook = departmentRepository.findById(book.getId()).orElseThrow();
             assertThat(notUpdatedBook).usingRecursiveComparison().isEqualTo(book);
         }
     }

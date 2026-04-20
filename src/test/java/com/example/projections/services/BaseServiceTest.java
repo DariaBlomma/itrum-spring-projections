@@ -3,7 +3,7 @@ package com.example.projections.services;
 import com.example.projections.entities.Employee;
 import com.example.projections.entities.Book;
 import com.example.projections.repositories.EmployeeRepository;
-import com.example.projections.repositories.BookRepository;
+import com.example.projections.repositories.DepartmentRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
@@ -15,7 +15,7 @@ import java.util.Set;
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.ANY)
 public abstract class BaseServiceTest {
     @Autowired
-    protected BookRepository bookRepository;
+    protected DepartmentRepository departmentRepository;
 
     @Autowired
     protected EmployeeRepository employeeRepository;
@@ -57,7 +57,7 @@ public abstract class BaseServiceTest {
                 .isHardcover(true)
                 .employees(employees)
                 .build();
-        return bookRepository.save(book);
+        return departmentRepository.save(book);
     }
 
     protected Book saveAnotherTestBook(Set<Employee> employees) {
@@ -69,7 +69,7 @@ public abstract class BaseServiceTest {
                 .employees(employees)
                 .deletedAt(null)
                 .build();
-        return bookRepository.save(book);
+        return departmentRepository.save(book);
     }
 
     protected Book saveDeletedTestBook(Set<Employee> employees) {
@@ -81,7 +81,7 @@ public abstract class BaseServiceTest {
                 .employees(employees)
                 .deletedAt(Instant.now())
                 .build();
-        return bookRepository.save(book);
+        return departmentRepository.save(book);
     }
 
     protected Book getBaseBook() {
@@ -103,6 +103,6 @@ public abstract class BaseServiceTest {
                 .title(bookName)
                 .employees(Set.of(a1, a2, a3))
                 .build();
-        return bookRepository.save(book);
+        return departmentRepository.save(book);
     }
 }

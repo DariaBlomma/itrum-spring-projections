@@ -1,7 +1,7 @@
 package com.example.projections.controllers;
 
-import com.example.projections.dtos.books.BookRequest;
-import com.example.projections.dtos.books.BookResponse;
+import com.example.projections.dtos.departments.DepartmentRequest;
+import com.example.projections.dtos.departments.BookResponse;
 import com.example.projections.services.BookService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -20,7 +20,7 @@ public class BookController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public BookResponse create(@Valid @RequestBody BookRequest request) {
+    public BookResponse create(@Valid @RequestBody DepartmentRequest request) {
         return bookService.create(request);
     }
 
@@ -41,7 +41,7 @@ public class BookController {
 
     @PutMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public BookResponse update(@PathVariable("id") Long bookId, @Valid @RequestBody BookRequest request) {
+    public BookResponse update(@PathVariable("id") Long bookId, @Valid @RequestBody DepartmentRequest request) {
         return bookService.update(bookId, request);
     }
 
