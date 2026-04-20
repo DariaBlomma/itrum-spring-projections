@@ -2,7 +2,7 @@ package com.example.projections.services;
 
 import com.example.projections.dtos.authors.AuthorRequest;
 import com.example.projections.dtos.authors.AuthorResponse;
-import com.example.projections.entities.Author;
+import com.example.projections.entities.Employee;
 import com.example.projections.entities.Book;
 import com.example.projections.exceptions.InvalidRequestException;
 import com.example.projections.exceptions.ResourceNotFoundException;
@@ -27,25 +27,25 @@ public class AuthorService {
 
     @Transactional
     public AuthorResponse create(AuthorRequest request) {
-        Author author = authorMapper.toEntity(request);
+        Employee employee = authorMapper.toEntity(request);
         Set<Long> requestIds = request.getBookIds();
         if (!requestIds.isEmpty()) {
             List<Book> activeBooks = bookRepository.findActiveByIds(request.getBookIds());
             checkBooksOfRequest(activeBooks, requestIds);
-            author.setBooks(new HashSet<>(activeBooks));
+            employee.setBooks(new HashSet<>(activeBooks));
         } else {
-            author.setBooks(new HashSet<>());
+            employee.setBooks(new HashSet<>());
         }
-        Author saved = authorRepository.save(author);
+        Employee saved = authorRepository.save(employee);
         return authorMapper.toResponse(saved);
     }
 
     @Transactional(readOnly = true)
     public AuthorResponse getOne(Long authorId) {
-        Author author = authorRepository.findActiveById(authorId).orElseThrow(
+        Employee employee = authorRepository.findActiveById(authorId).orElseThrow(
                 () -> new ResourceNotFoundException("Author does not exist or deleted with such id " + authorId)
         );
-        return authorMapper.toResponse(author);
+        return authorMapper.toResponse(employee);
     }
 
     private void checkBooksOfRequest(List<Book> activeBooks, Set<Long> requestIds) {

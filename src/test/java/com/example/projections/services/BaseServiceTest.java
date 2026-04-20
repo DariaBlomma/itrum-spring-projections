@@ -1,6 +1,6 @@
 package com.example.projections.services;
 
-import com.example.projections.entities.Author;
+import com.example.projections.entities.Employee;
 import com.example.projections.entities.Book;
 import com.example.projections.repositories.AuthorRepository;
 import com.example.projections.repositories.BookRepository;
@@ -20,65 +20,65 @@ public abstract class BaseServiceTest {
     @Autowired
     protected AuthorRepository authorRepository;
 
-    protected Author saveTestAuthor() {
-        Author author = Author.builder()
+    protected Employee saveTestAuthor() {
+        Employee employee = Employee.builder()
                 .name("Author One")
                 .build();
-        return authorRepository.save(author);
+        return authorRepository.save(employee);
     }
 
-    protected Author saveAnotherTestAuthor() {
-        Author author = Author.builder()
+    protected Employee saveAnotherTestAuthor() {
+        Employee employee = Employee.builder()
                 .name("Author Two")
                 .build();
-        return authorRepository.save(author);
+        return authorRepository.save(employee);
     }
 
-    protected Author saveTestAuthor3() {
-        Author author = Author.builder()
+    protected Employee saveTestAuthor3() {
+        Employee employee = Employee.builder()
                 .name("Author Three")
                 .build();
-        return authorRepository.save(author);
+        return authorRepository.save(employee);
     }
 
-    protected Author saveDeletedTestAuthor() {
-        Author author = Author.builder()
+    protected Employee saveDeletedTestAuthor() {
+        Employee employee = Employee.builder()
                 .name("Deleted Author")
                 .deletedAt(Instant.now())
                 .build();
-        return authorRepository.save(author);
+        return authorRepository.save(employee);
     }
 
-    protected Book saveTestBook(Set<Author> authors) {
+    protected Book saveTestBook(Set<Employee> employees) {
         Book book = Book.builder()
                 .title("Test Book")
                 .publicationYear(Year.of(2020))
                 .pageCount(100)
                 .isHardcover(true)
-                .authors(authors)
+                .employees(employees)
                 .build();
         return bookRepository.save(book);
     }
 
-    protected Book saveAnotherTestBook(Set<Author> authors) {
+    protected Book saveAnotherTestBook(Set<Employee> employees) {
         Book book = Book.builder()
                 .title("Another Book")
                 .publicationYear(Year.of(2019))
                 .pageCount(200)
                 .isHardcover(false)
-                .authors(authors)
+                .employees(employees)
                 .deletedAt(null)
                 .build();
         return bookRepository.save(book);
     }
 
-    protected Book saveDeletedTestBook(Set<Author> authors) {
+    protected Book saveDeletedTestBook(Set<Employee> employees) {
         Book book = Book.builder()
                 .title("Deleted Book")
                 .publicationYear(Year.of(2019))
                 .pageCount(200)
                 .isHardcover(false)
-                .authors(authors)
+                .employees(employees)
                 .deletedAt(Instant.now())
                 .build();
         return bookRepository.save(book);
@@ -89,19 +89,19 @@ public abstract class BaseServiceTest {
                 .publicationYear(Year.now())
                 .pageCount(34)
                 .isHardcover(true)
-                .authors(Set.of())
+                .employees(Set.of())
                 .deletedAt(null)
                 .build();
     }
 
     protected Book saveBookWith3Authors(String bookName) {
-        Author activeAuthor = saveTestAuthor();
-        Author a1 = authorRepository.save(activeAuthor.toBuilder().id(null).name("A1").build());
-        Author a2 = authorRepository.save(activeAuthor.toBuilder().id(null).name("A2").build());
-        Author a3 = authorRepository.save(activeAuthor.toBuilder().id(null).name("A3").build());
+        Employee activeEmployee = saveTestAuthor();
+        Employee a1 = authorRepository.save(activeEmployee.toBuilder().id(null).name("A1").build());
+        Employee a2 = authorRepository.save(activeEmployee.toBuilder().id(null).name("A2").build());
+        Employee a3 = authorRepository.save(activeEmployee.toBuilder().id(null).name("A3").build());
         Book book = getBaseBook().toBuilder()
                 .title(bookName)
-                .authors(Set.of(a1, a2, a3))
+                .employees(Set.of(a1, a2, a3))
                 .build();
         return bookRepository.save(book);
     }

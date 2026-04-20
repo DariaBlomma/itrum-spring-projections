@@ -2,7 +2,7 @@ package com.example.projections.services;
 
 import com.example.projections.dtos.books.BookRequest;
 import com.example.projections.dtos.books.BookResponse;
-import com.example.projections.entities.Author;
+import com.example.projections.entities.Employee;
 import com.example.projections.entities.Book;
 import com.example.projections.exceptions.ConflictException;
 import com.example.projections.exceptions.InvalidRequestException;
@@ -41,9 +41,9 @@ public class BookService {
     @Transactional
     public BookResponse create(BookRequest request) {
         Book book = bookMapper.toEntity(request);
-        List<Author> activeAuthors = authorRepository.findActiveByIds(request.getAuthorIds());
-        checkAuthorsOfRequest(activeAuthors, request.getAuthorIds());
-        book.setAuthors(new HashSet<>(activeAuthors));
+        List<Employee> activeEmployees = authorRepository.findActiveByIds(request.getAuthorIds());
+        checkAuthorsOfRequest(activeEmployees, request.getAuthorIds());
+        book.setEmployees(new HashSet<>(activeEmployees));
         Book saved = bookRepository.save(book);
         return bookMapper.toResponse(saved);
     }
@@ -68,10 +68,10 @@ public class BookService {
         Book book = bookRepository.findActiveByIdWithAuthors(bookId).orElseThrow(
                 () -> new ResourceNotFoundException("Book does not exist or deleted with such id " + bookId));
         Set<Long> requestIds = request.getAuthorIds();
-        List<Author> activeAuthors = authorRepository.findActiveByIds(requestIds);
-        checkAuthorsOfRequest(activeAuthors, request.getAuthorIds());
+        List<Employee> activeEmployees = authorRepository.findActiveByIds(requestIds);
+        checkAuthorsOfRequest(activeEmployees, request.getAuthorIds());
         bookMapper.update(request, book);
-        book.setAuthors(new HashSet<>(activeAuthors));
+        book.setEmployees(new HashSet<>(activeEmployees));
         return bookMapper.toResponse(book);
     }
 
@@ -85,10 +85,10 @@ public class BookService {
         book.setDeletedAt(Instant.now());
     }
 
-    private void checkAuthorsOfRequest(List<Author> activeAuthors, Set<Long> requestIds) {
-        if (activeAuthors.size() < requestIds.size()) {
-            Set<Long> foundIds = activeAuthors.stream()
-                    .map(Author::getId)
+    private void checkAuthorsOfRequest(List<Employee> activeEmployees, Set<Long> requestIds) {
+        if (activeEmployees.size() < requestIds.size()) {
+            Set<Long> foundIds = activeEmployees.stream()
+                    .map(Employee::getId)
                     .collect(Collectors.toSet());
 
             Set<Long> invalidIds = requestIds.stream()

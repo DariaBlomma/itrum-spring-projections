@@ -5,26 +5,34 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
+import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.HashSet;
-import java.util.Set;
 
 @Data
 @Builder(toBuilder = true)
 @AllArgsConstructor
 @RequiredArgsConstructor
 @Entity
-@Table(name = "authors")
-public class Author {
+@Table(name = "employees")
+public class Employee {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(nullable = false, length = 200)
-    private String name;
+    private String firstName;
 
-    @ManyToMany(mappedBy = "authors", fetch = FetchType.LAZY)
-    private Set<Book> books = new HashSet<>();
+    @Column(nullable = false, length = 200)
+    private String lastName;
+
+    @Column(nullable = false, length = 200)
+    private String position;
+
+    @Column(precision = 19, scale = 2, nullable = false)
+    private BigDecimal salary = BigDecimal.ZERO;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    private Department department;
 
     private Instant deletedAt;
 

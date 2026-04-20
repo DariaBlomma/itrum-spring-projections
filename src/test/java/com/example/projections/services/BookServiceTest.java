@@ -2,7 +2,7 @@ package com.example.projections.services;
 
 import com.example.projections.dtos.books.BookRequest;
 import com.example.projections.dtos.books.BookResponse;
-import com.example.projections.entities.Author;
+import com.example.projections.entities.Employee;
 import com.example.projections.entities.Book;
 import com.example.projections.mappers.BookMapperImpl;
 import org.junit.jupiter.api.DisplayName;
@@ -34,9 +34,9 @@ public class BookServiceTest extends BaseServiceTest {
     class CreateTests {
         @Test
         void shouldReturnCorrectlyMappedDTOWhenProvidedCorrectRequest() {
-            Author author1 = saveTestAuthor();
-            Author author2 = saveAnotherTestAuthor();
-            Set<Long> authorIds = Set.of(author1.getId(), author2.getId());
+            Employee employee1 = saveTestAuthor();
+            Employee employee2 = saveAnotherTestAuthor();
+            Set<Long> authorIds = Set.of(employee1.getId(), employee2.getId());
 
             BookRequest request = BookRequest.builder()
                     .title("New Book")
@@ -62,9 +62,9 @@ public class BookServiceTest extends BaseServiceTest {
 
         @Test
         void shouldSaveAuthorsToDBWhenAuthorsNotDeleted() {
-            Author author1 = saveTestAuthor();
-            Author author2 = saveAnotherTestAuthor();
-            Set<Long> authorIds = Set.of(author1.getId(), author2.getId());
+            Employee employee1 = saveTestAuthor();
+            Employee employee2 = saveAnotherTestAuthor();
+            Set<Long> authorIds = Set.of(employee1.getId(), employee2.getId());
 
             BookRequest request = BookRequest.builder()
                     .title("New Book")
@@ -77,8 +77,8 @@ public class BookServiceTest extends BaseServiceTest {
             BookResponse response = bookService.create(request);
 
             Book saved = bookRepository.findById(response.getId()).orElseThrow();
-            Set<Author> expected = Set.of(author1, author2);
-            assertThat(saved.getAuthors()).isEqualTo(expected);
+            Set<Employee> expected = Set.of(employee1, employee2);
+            assertThat(saved.getEmployees()).isEqualTo(expected);
         }
     }
 
@@ -87,9 +87,9 @@ public class BookServiceTest extends BaseServiceTest {
     class GetOneTests {
         @Test
         void shouldReturnBookWithAuthorsWhenBookIsNotDeleted() {
-            Author author1 = saveTestAuthor();
-            Author author2 = saveAnotherTestAuthor();
-            Book book = saveTestBook(Set.of(author1, author2));
+            Employee employee1 = saveTestAuthor();
+            Employee employee2 = saveAnotherTestAuthor();
+            Book book = saveTestBook(Set.of(employee1, employee2));
 
             BookResponse response = bookService.getOne(book.getId());
 
@@ -99,7 +99,7 @@ public class BookServiceTest extends BaseServiceTest {
                     .publicationYear(book.getPublicationYear())
                     .pageCount(book.getPageCount())
                     .isHardcover(book.getIsHardcover())
-                    .authorIds(Set.of(author1.getId(), author2.getId()))
+                    .authorIds(Set.of(employee1.getId(), employee2.getId()))
                     .deletedAt(null)
                     .build();
 
@@ -149,12 +149,12 @@ public class BookServiceTest extends BaseServiceTest {
 
         @Test
         void shouldExcludeDeletedAuthorsFromResponse() {
-            Author activeAuthor = saveTestAuthor();
-            Author deletedAuthor = saveDeletedTestAuthor();
+            Employee activeEmployee = saveTestAuthor();
+            Employee deletedEmployee = saveDeletedTestAuthor();
             String bookName = "Book With Mixed Authors";
             Book book = getBaseBook().toBuilder()
                     .title(bookName)
-                    .authors(Set.of(activeAuthor, deletedAuthor))
+                    .employees(Set.of(activeEmployee, deletedEmployee))
                     .build();
             bookRepository.save(book);
 
@@ -164,16 +164,16 @@ public class BookServiceTest extends BaseServiceTest {
                             .findFirst()
                     .orElseThrow(() -> new AssertionError("Book not found in response"));
 
-            assertThat(resultBook.getAuthorIds()).isEqualTo(Set.of(activeAuthor.getId()));
+            assertThat(resultBook.getAuthorIds()).isEqualTo(Set.of(activeEmployee.getId()));
         }
 
         @Test
         void shouldExcludeDeletedBookFromResponse() {
-            Author activeAuthor = saveTestAuthor();
-            Author anotherAuthor = saveAnotherTestAuthor();
+            Employee activeEmployee = saveTestAuthor();
+            Employee anotherEmployee = saveAnotherTestAuthor();
 
-           saveTestBook(Set.of(activeAuthor));
-           saveDeletedTestBook(Set.of(anotherAuthor, activeAuthor));
+           saveTestBook(Set.of(activeEmployee));
+           saveDeletedTestBook(Set.of(anotherEmployee, activeEmployee));
 
             Page<BookResponse> result = bookService.getList(Pageable.ofSize(10));
 
@@ -184,14 +184,14 @@ public class BookServiceTest extends BaseServiceTest {
 
         @Test
         void shouldApplyFallbackSort_WhenBookNamesAreIdentical() {
-            Author sharedAuthor = saveTestAuthor();
+            Employee sharedEmployee = saveTestAuthor();
 
             Book book = Book.builder()
                     .title("First Book")
                     .publicationYear(Year.of(2024))
                     .pageCount(100)
                     .isHardcover(true)
-                    .authors(Set.of(sharedAuthor))
+                    .employees(Set.of(sharedEmployee))
                     .deletedAt(null)
                     .build();
             Book book2 = book.toBuilder().build();
@@ -228,17 +228,17 @@ public class BookServiceTest extends BaseServiceTest {
         private List<Book> save15BooksForPaginationAndCountTest() {
             List<Book> createdBooks = new ArrayList<>();
 
-            Author author1 = saveTestAuthor();
-            Author author2 = saveAnotherTestAuthor();
-            Author author3 = saveTestAuthor3();
+            Employee employee1 = saveTestAuthor();
+            Employee employee2 = saveAnotherTestAuthor();
+            Employee employee3 = saveTestAuthor3();
 
-            Set<Author> singleAuthorSet = Set.of(author1);
-            Set<Author> twoAuthorsSet = Set.of(author1, author2);
-            Set<Author> threeAuthorsSet = Set.of(author1, author2, author3);
+            Set<Employee> singleEmployeeSet = Set.of(employee1);
+            Set<Employee> twoAuthorsSet = Set.of(employee1, employee2);
+            Set<Employee> threeAuthorsSet = Set.of(employee1, employee2, employee3);
 
             // Создаем 5 книг с 1 автором
             for (int i = 0; i < 5; i++) {
-                createdBooks.add(saveTestBook(singleAuthorSet));
+                createdBooks.add(saveTestBook(singleEmployeeSet));
             }
 
             // Создаем 5 книг с 2 авторами
@@ -260,12 +260,12 @@ public class BookServiceTest extends BaseServiceTest {
     class UpdateTests {
         @Test
         void shouldReturnUpdatedBookWhenNotDeleted() {
-            Author author1 = saveTestAuthor();
-            Author author2 = saveAnotherTestAuthor();
-            Set<Author> authors = Set.of(author1, author2);
-            Book book = saveTestBook(authors);
+            Employee employee1 = saveTestAuthor();
+            Employee employee2 = saveAnotherTestAuthor();
+            Set<Employee> employees = Set.of(employee1, employee2);
+            Book book = saveTestBook(employees);
 
-            Set<Long> authorIds = Set.of(author2.getId());
+            Set<Long> authorIds = Set.of(employee2.getId());
 
             BookRequest request = BookRequest.builder()
                     .title("Updated Title")
@@ -292,14 +292,14 @@ public class BookServiceTest extends BaseServiceTest {
 
         @Test
         void shouldUpdateBookAuthorsWhenNewAuthorIdsValid() {
-            Author author1 = saveTestAuthor();
-            Author author2 = saveAnotherTestAuthor();
-            Author author3 = saveTestAuthor3();
-            Set<Author> initialAuthors = Set.of(author1, author2);
-            Book book = saveTestBook(initialAuthors);
+            Employee employee1 = saveTestAuthor();
+            Employee employee2 = saveAnotherTestAuthor();
+            Employee employee3 = saveTestAuthor3();
+            Set<Employee> initialEmployees = Set.of(employee1, employee2);
+            Book book = saveTestBook(initialEmployees);
 
-            Set<Long> newAuthorIds = Set.of(author2.getId(), author3.getId());
-            Set<Author> newAuthors  = Set.of(author2, author3);
+            Set<Long> newAuthorIds = Set.of(employee2.getId(), employee3.getId());
+            Set<Employee> newEmployees = Set.of(employee2, employee3);
 
             BookRequest request = BookRequest.builder()
                     .title(book.getTitle())
@@ -323,16 +323,16 @@ public class BookServiceTest extends BaseServiceTest {
             );
 
             assertThat(response).usingRecursiveComparison().isEqualTo(expected);
-            assertThat(updatedBook.getAuthors()).isEqualTo(newAuthors);
+            assertThat(updatedBook.getEmployees()).isEqualTo(newEmployees);
         }
 
         @Test
         void shouldNotUpdateBookWhenDeleted() {
-            Author author1 = saveTestAuthor();
-            Author deletedAuthor = saveDeletedTestAuthor();
-            Book book = saveTestBook(Set.of(author1));
+            Employee employee1 = saveTestAuthor();
+            Employee deletedEmployee = saveDeletedTestAuthor();
+            Book book = saveTestBook(Set.of(employee1));
 
-            Set<Long> newAuthorIds = Set.of(author1.getId(), deletedAuthor.getId());
+            Set<Long> newAuthorIds = Set.of(employee1.getId(), deletedEmployee.getId());
 
             BookRequest request = BookRequest.builder()
                     .title(book.getTitle())
@@ -357,8 +357,8 @@ public class BookServiceTest extends BaseServiceTest {
     class SoftDeleteTests {
         @Test
         void shouldMarkBookAsDeletedWhenExists() {
-            Author author = saveTestAuthor();
-            Book book = saveTestBook(Set.of(author));
+            Employee employee = saveTestAuthor();
+            Book book = saveTestBook(Set.of(employee));
 
             bookService.deleteSoft(book.getId());
 
@@ -368,8 +368,8 @@ public class BookServiceTest extends BaseServiceTest {
 
         @Test
         void shouldNotDeleteAlreadyDeletedBook() {
-            Author author = saveTestAuthor();
-            Book deletedBook = saveDeletedTestBook(Set.of(author));
+            Employee employee = saveTestAuthor();
+            Book deletedBook = saveDeletedTestBook(Set.of(employee));
             Instant originalDeletedAt = deletedBook.getDeletedAt();
 
             try {
