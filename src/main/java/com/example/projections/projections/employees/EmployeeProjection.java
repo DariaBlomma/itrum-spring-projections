@@ -1,6 +1,7 @@
 package com.example.projections.projections.employees;
 
 import com.example.projections.entities.Department;
+import com.example.projections.utils.EmployeeProjectionUtils;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 public interface EmployeeProjection {
@@ -13,14 +14,10 @@ public interface EmployeeProjection {
     Department getDepartment();
 
     default String getFullName() {
-        return getFirstName() + " " + getLastName();
+        return EmployeeProjectionUtils.getFullName(getFirstName(), getLastName());
     }
 
     default String getDepartmentName() {
-        Department dept = getDepartment();
-        if (dept == null || dept.isDeleted()) {
-            return "No Department";
-        }
-        return dept.getName();
+        return EmployeeProjectionUtils.getDepartmentName(getDepartment());
     }
 }

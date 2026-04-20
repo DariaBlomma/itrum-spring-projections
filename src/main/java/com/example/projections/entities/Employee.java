@@ -29,6 +29,7 @@ public class Employee {
     private String position;
 
     @Column(precision = 19, scale = 2, nullable = false)
+    @Builder.Default
     private BigDecimal salary = BigDecimal.ZERO;
 
     @ManyToOne(fetch = FetchType.LAZY)

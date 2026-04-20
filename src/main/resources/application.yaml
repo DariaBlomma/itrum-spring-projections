@@ -1,24 +1,30 @@
 spring:
   application:
     name: projections
+
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/postgres}
     username: ${SPRING_DATASOURCE_USERNAME:postgres}
     password: ${SPRING_DATASOURCE_PASSWORD:postgres}
     driver-class-name: org.postgresql.Driver
-    jpa:
-      open-in-view: false
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
       hibernate:
-        ddl-auto: update
-      show-sql: true
-      properties:
-        hibernate:
-          format_sql: true
-    jackson:
-      default-property-inclusion: non_null
-    profiles:
-      active: dev #or prod
-  server:
-    port: 8080
-    servlet:
-      context-path: /api
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  jackson:
+    default-property-inclusion: non_null
+
+  profiles:
+    active: dev  # или prod
+
+server:
+  port: 8080
+  servlet:
+    context-path: /api
