@@ -1,4 +1,4 @@
-package com.example.projections.dtos.authors;
+package com.example.projections.dtos.departments;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -10,7 +10,7 @@ import java.time.Instant;
 @Builder
 @RequiredArgsConstructor
 @AllArgsConstructor
-public class AuthorResponse {
+public class DepartmentResponse {
     private Long id;
     private String name;
     private Instant deletedAt;

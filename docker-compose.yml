@@ -24,9 +24,9 @@ services:
     ports:
       - "8080:8080"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/testdb
-      SPRING_DATASOURCE_USERNAME: testuser
-      SPRING_DATASOURCE_PASSWORD: testpass
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/testappdb
+      SPRING_DATASOURCE_USERNAME: testappuser
+      SPRING_DATASOURCE_PASSWORD: testapppass
     depends_on:
       postgres:
         condition: service_healthy

@@ -1,108 +1,97 @@
 package com.example.projections.services;
 
-import com.example.projections.entities.Author;
-import com.example.projections.entities.Book;
-import com.example.projections.repositories.AuthorRepository;
-import com.example.projections.repositories.BookRepository;
+import com.example.projections.TestContainersConfig;
+import com.example.projections.entities.Employee;
+import com.example.projections.entities.Department;
+import com.example.projections.repositories.EmployeeRepository;
+import com.example.projections.repositories.DepartmentRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
-import java.time.Instant;
-import java.time.Year;
-import java.util.Set;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.testcontainers.context.ImportTestcontainers;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.containers.PostgreSQLContainer;
 
+import java.math.BigDecimal;
+import java.time.Instant;
+
+//@SpringBootTest
+@ActiveProfiles("test")
 @DataJpaTest
-@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.ANY)
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.ANY) // remove for testcontainers
 public abstract class BaseServiceTest {
     @Autowired
-    protected BookRepository bookRepository;
+    protected DepartmentRepository departmentRepository;
 
     @Autowired
-    protected AuthorRepository authorRepository;
+    protected EmployeeRepository employeeRepository;
 
-    protected Author saveTestAuthor() {
-        Author author = Author.builder()
-                .name("Author One")
+    protected Employee saveTestEmployee() {
+        Employee employee = Employee.builder()
+                .firstName("John")
+                .lastName("Doe")
+                .position("Senior Developer")
+                .salary(new BigDecimal("75000.00"))
                 .build();
-        return authorRepository.save(author);
+        return employeeRepository.save(employee);
     }
 
-    protected Author saveAnotherTestAuthor() {
-        Author author = Author.builder()
-                .name("Author Two")
+    protected Employee saveTestEmployee(String firstName, String lastName, Department department) {
+        Employee employee = Employee.builder()
+                .firstName(firstName)
+                .lastName(lastName)
+                .position("Senior Developer")
+                .salary(new BigDecimal("75000.00"))
+                .department(department)
                 .build();
-        return authorRepository.save(author);
+        return employeeRepository.save(employee);
     }
 
-    protected Author saveTestAuthor3() {
-        Author author = Author.builder()
-                .name("Author Three")
+    protected Employee saveTestEmployeeWithDepartment(Department department) {
+        Employee employee = Employee.builder()
+                .firstName("Mari")
+                .lastName("Cybercrime")
+                .position("Senior Developer")
+                .salary(new BigDecimal("95000.00"))
+                .department(department)
                 .build();
-        return authorRepository.save(author);
+        return employeeRepository.save(employee);
     }
 
-    protected Author saveDeletedTestAuthor() {
-        Author author = Author.builder()
-                .name("Deleted Author")
+
+    protected Employee saveDeletedTestEmployee() {
+        Employee deletedEmployee = Employee.builder()
+                .firstName("Bob")
+                .lastName("Johnson")
+                .position("Junior Developer")
+                .salary(new BigDecimal("45000.00"))
                 .deletedAt(Instant.now())
                 .build();
-        return authorRepository.save(author);
+        return employeeRepository.save(deletedEmployee);
     }
 
-    protected Book saveTestBook(Set<Author> authors) {
-        Book book = Book.builder()
-                .title("Test Book")
-                .publicationYear(Year.of(2020))
-                .pageCount(100)
-                .isHardcover(true)
-                .authors(authors)
+    protected Department saveTestDepartment(String name) {
+        Department department = Department.builder()
+                .name(name)
                 .build();
-        return bookRepository.save(book);
+        return departmentRepository.save(department);
     }
 
-    protected Book saveAnotherTestBook(Set<Author> authors) {
-        Book book = Book.builder()
-                .title("Another Book")
-                .publicationYear(Year.of(2019))
-                .pageCount(200)
-                .isHardcover(false)
-                .authors(authors)
-                .deletedAt(null)
+    protected Department saveAnotherTestDepartment() {
+        Department department = Department.builder()
+                .name("Another Department")
                 .build();
-        return bookRepository.save(book);
+        return departmentRepository.save(department);
     }
 
-    protected Book saveDeletedTestBook(Set<Author> authors) {
-        Book book = Book.builder()
-                .title("Deleted Book")
-                .publicationYear(Year.of(2019))
-                .pageCount(200)
-                .isHardcover(false)
-                .authors(authors)
+    protected Department saveDeletedTestDepartment() {
+        Department department = Department.builder()
+                .name("Deleted Department")
                 .deletedAt(Instant.now())
                 .build();
-        return bookRepository.save(book);
-    }
-
-    protected Book getBaseBook() {
-        return Book.builder()
-                .publicationYear(Year.now())
-                .pageCount(34)
-                .isHardcover(true)
-                .authors(Set.of())
-                .deletedAt(null)
-                .build();
-    }
-
-    protected Book saveBookWith3Authors(String bookName) {
-        Author activeAuthor = saveTestAuthor();
-        Author a1 = authorRepository.save(activeAuthor.toBuilder().id(null).name("A1").build());
-        Author a2 = authorRepository.save(activeAuthor.toBuilder().id(null).name("A2").build());
-        Author a3 = authorRepository.save(activeAuthor.toBuilder().id(null).name("A3").build());
-        Book book = getBaseBook().toBuilder()
-                .title(bookName)
-                .authors(Set.of(a1, a2, a3))
-                .build();
-        return bookRepository.save(book);
+        return departmentRepository.save(department);
     }
 }

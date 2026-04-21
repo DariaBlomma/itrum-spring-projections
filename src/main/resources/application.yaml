@@ -1,30 +1,30 @@
 spring:
   application:
     name: projections
-  h2:
-    console:
-      enabled: true  # Включаем веб-консоль
-      path: /h2-console  # Доступ по http://localhost:8080/api/h2-console
-      settings:
-        web-allow-others: false
+
   datasource:
-    url: jdbc:h2:mem:mvc2db;DB_CLOSE_DELAY=-1;MODE=PostgreSQL
-    username: sa
-    password:
-    driver-class-name: org.h2.Driver
-    jpa:
-      open-in-view: false
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/postgres}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
       hibernate:
-        ddl-auto: update
-      show-sql: true
-      properties:
-        hibernate:
-          format_sql: true
-    jackson:
-      default-property-inclusion: non_null
-    profiles:
-      active: dev #or prod
-  server:
-    port: 8080
-    servlet:
-      context-path: /api
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  jackson:
+    default-property-inclusion: non_null
+
+  profiles:
+    active: dev  # или prod
+
+server:
+  port: 8080
+  servlet:
+    context-path: /api
