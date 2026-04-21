@@ -4,14 +4,19 @@ import com.example.projections.dtos.employees.EmployeeProjectionDTO;
 import com.example.projections.dtos.employees.EmployeeRequest;
 import com.example.projections.entities.Department;
 import com.example.projections.entities.Employee;
+import com.example.projections.mappers.EmployeeMapperImpl;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.testcontainers.context.ImportTestcontainers;
+import org.springframework.context.annotation.Import;
+
 import java.math.BigDecimal;
 import java.time.Instant;
 import static org.assertj.core.api.Assertions.assertThat;
 
+@Import({EmployeeService.class, EmployeeMapperImpl.class}) // remove for testcontainers
 public class EmployeeServiceTest extends BaseServiceTest {
     @Autowired
     private EmployeeService employeeService;

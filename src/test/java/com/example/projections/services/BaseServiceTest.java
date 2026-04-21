@@ -6,13 +6,22 @@ import com.example.projections.entities.Department;
 import com.example.projections.repositories.EmployeeRepository;
 import com.example.projections.repositories.DepartmentRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.context.ImportTestcontainers;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.containers.PostgreSQLContainer;
+
 import java.math.BigDecimal;
 import java.time.Instant;
 
-@SpringBootTest
-@ImportTestcontainers(TestContainersConfig.class)
+//@SpringBootTest
+@ActiveProfiles("test")
+@DataJpaTest
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.ANY) // remove for testcontainers
 public abstract class BaseServiceTest {
     @Autowired
     protected DepartmentRepository departmentRepository;
